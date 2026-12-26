@@ -1,0 +1,44 @@
+name: Build image
+
+# Run by hand to get a test image, or push a tag such as v1.0.0 to publish a release.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Home Assistant OS version (empty for the newest stable)
+        required: false
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # needed to create the release
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        env:
+          VERSION: ${{ inputs.version }}
+        run: sudo bash build.sh ${VERSION:+"$VERSION"}
+
+      - name: Compress
+        run: |
+          mkdir out
+          xz -T0 -c build/ha-headless.img > out/ha-headless.img.xz
+          cd out && sha256sum ha-headless.img.xz > SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ha-headless
+          path: out/
+          compression-level: 0
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --generate-notes

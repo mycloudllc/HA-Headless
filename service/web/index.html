@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set up Home Assistant</title>
+<style>
+:root{--ground:#e9f0ee;--sheet:#fbfdfc;--ink:#10302a;--soft:#4b655f;--line:#bfcfca;--go:#0a6a58;--on-go:#fff;--bad:#a8261c;--badbg:#fbe6e3;--warn:#6b4700;--warnbg:#fbeecb;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--ground:#0d211d;--sheet:#15302a;--ink:#e6f2ee;--soft:#a5beb7;--line:#35554d;--go:#6fd6bd;--on-go:#06241d;--bad:#ffb3a9;--badbg:#4a1c17;--warn:#ffdc92;--warnbg:#443208;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.45 ui-rounded,"SF Pro Rounded",system-ui,Roboto,"Segoe UI",sans-serif}
+main{max-width:34rem;margin:0 auto;padding:0 20px 48px}
+h1{font-size:1.75rem;line-height:1.15;letter-spacing:-.015em;margin:28px 0 8px;font-weight:700}
+h2{font-size:1.1rem;margin:28px 0 6px}
+p{margin:0 0 14px}.soft{color:var(--soft)}
+/* The path strip: who is talking to whom right now */
+#path{display:flex;align-items:flex-start;padding:22px 0 0}
+#path .n{width:74px;text-align:center;font-size:.8rem;line-height:1.2;color:var(--soft)}
+#path svg{display:block;width:34px;height:34px;margin:0 auto 6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#path .n.on{color:var(--ink)}
+#path i{flex:1;height:0;border-top:3px dotted var(--line);margin-top:16px}
+#path i.on{border-top:3px solid var(--go)}
+#path i.try{border-top:3px dotted var(--go);animation:p 1s steps(2) infinite}
+@keyframes p{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){#path i.try{animation:none}}
+button,input{font:inherit;color:inherit}
+.go{display:block;width:100%;border:0;border-radius:14px;background:var(--go);color:var(--on-go);padding:15px;font-weight:650;margin-top:18px}
+.go.danger{background:var(--bad)}
+@media(prefers-color-scheme:dark){.go.danger{color:#3a0d08}}
+.go:disabled{opacity:.45}
+.txt{border:0;background:none;color:var(--go);padding:12px 0;text-decoration:underline;text-underline-offset:3px;text-align:left}
+:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+ul{list-style:none;margin:8px 0;padding:0;border-top:1px solid var(--line)}
+li{border-bottom:1px solid var(--line)}
+li>button{display:flex;gap:12px;align-items:center;width:100%;min-height:54px;padding:8px 2px;border:0;background:none;text-align:left}
+li>button:disabled{opacity:.55}
+li b{font-weight:600;overflow-wrap:anywhere}
+li small{display:block;color:var(--soft);font-size:.86rem}
+li .t{flex:1;min-width:0}
+.bars{display:flex;gap:3px;align-items:flex-end;height:18px}
+.bars u{width:4px;background:var(--line);border-radius:1px}.bars u.f{background:var(--ink)}
+.dot{width:22px;height:22px;border:2px solid var(--soft);border-radius:50%;flex:none}
+[aria-checked=true] .dot{border:7px solid var(--go)}
+label.f{display:block;margin:16px 0 6px;font-weight:600}
+input[type=text],input[type=password]{width:100%;padding:13px;border:2px solid var(--line);border-radius:10px;background:var(--sheet)}
+label.c{display:flex;gap:12px;padding:12px 0;align-items:flex-start}
+label.c input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--go)}
+.note{padding:12px 14px;border-radius:10px;background:var(--warnbg);color:var(--warn);margin:14px 0}
+.note.good{background:none;color:var(--go);border:2px solid var(--go)}
+.note.bad{background:var(--badbg);color:var(--bad)}
+dl{margin:14px 0;border-top:1px solid var(--line)}
+dl div{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+dt{width:6.5rem;flex:none;color:var(--soft)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+progress{width:100%;height:16px;appearance:none;border:0;border-radius:8px;overflow:hidden;background:var(--line);margin:18px 0 10px}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--go);transition:width .6s}progress::-moz-progress-bar{background:var(--go)}
+ol{padding-left:1.3rem;margin:14px 0}ol li{border:0;padding:5px 0}
+footer{margin-top:40px;font-size:.84rem;color:var(--soft)}
+code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<div id="path" aria-hidden="true">
+<div class="n on"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>This phone</div><i id="l1"></i>
+<div class="n on"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M6 12h.01M9.5 12h6"/></svg>The PC</div><i id="l2"></i>
+<div class="n" id="n3"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M9 16.5a4.2 4.2 0 0 1 6 0M12 18.6h.01"/></svg><span id="n3t">Home network</span></div>
+</div>
+<div id="offline" class="note" role="status" hidden></div>
+<div id="view"></div>
+<footer>Unofficial tool. It installs the official Home Assistant OS<span id="ver"></span>, made by the Open Home Foundation.</footer>
+</main>
+<script>
+"use strict";
+var S=null, view="net", pick=null, drive=null, cable=false, key="", lost=0, restarted=false, V=document.getElementById("view");
+function $(id){return document.getElementById(id)}
+// Builds elements with textContent only, so network and drive names can't inject markup.
+function el(tag,props,kids){var e=document.createElement(tag);for(var k in props||{}){if(k=="on")e.onclick=props.on;else if(k in e&&k!="list")e[k]=props[k];else e.setAttribute(k,props[k])}
+[].concat(kids||[]).forEach(function(c){if(c!=null&&c!==false)e.append(c)});return e}
+function show(kids){V.replaceChildren.apply(V,kids.filter(Boolean))}
+function note(t,bad){return t&&el("div",{className:"note"+(bad?" bad":""),role:bad?"alert":"status"},t)}
+function good(t){var n=note(t);n.className="note good";return n}
+function gb(b){return b>=1e12?(b/1e12).toFixed(1)+" TB":Math.round(b/1e9)+" GB"}
+async function api(path,body){
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},6000);
+  try{var r=await fetch("/api/"+path,body===undefined?{signal:c.signal,cache:"no-store"}:{method:"POST",headers:{"X-Setup":"1","Content-Type":"application/json"},body:JSON.stringify(body),signal:c.signal});
+    var j=await r.json();j._code=r.status;return j}finally{clearTimeout(t)}
+}
+async function send(path,body,err){
+  try{var r=await api(path,body);if(r._code!=200){err.textContent=r.error;err.hidden=false;return false}return true}
+  catch(e){err.textContent="The PC didn't answer. Check that you're still on its Wi-Fi hotspot.";err.hidden=false;return false}
+}
+function errbox(){return el("div",{className:"note bad",role:"alert",hidden:true})}
+
+function path(){
+  var t=S&&S.phase=="testing", joined=S&&(cable||S.test&&S.test.ok);
+  $("l1").className=lost?"try":"on"; $("l2").className=t?"try":joined?"on":""; $("n3").className="n"+(joined?" on":"");
+  $("n3t").textContent=cable?"Network cable":S&&S.chosen||"Home network";
+}
+
+function login(){
+  var p=el("input",{type:"password",id:"pw",autocomplete:"off"}),e=errbox();
+  var f=el("form",{},[el("h1",{},"Enter the setup password"),el("p",{className:"soft"},"It's the hotspot password from settings.txt on the USB stick. If you didn't change it, it's homeassistant."),el("label",{className:"f",htmlFor:"pw"},"Setup password"),p,e,el("button",{className:"go"},"Continue")]);
+  f.onsubmit=async function(ev){ev.preventDefault();if(await send("login",{password:p.value},e)){key="";tick()}};
+  show([f]);
+}
+
+function warnings(){var w=[];
+  if(S.secureBoot)w.push(note("Secure Boot is on, and Home Assistant OS can't start until it's off. Turn it off in the PC's BIOS settings first. That step needs a keyboard and screen.",true));
+  S.warnings.forEach(function(x){w.push(note(x))});return w}
+
+function net(){
+  var e=errbox();
+  if(pick)return netForm(e);
+  var items=S.networks.map(function(n){
+    var bars=el("span",{className:"bars"},[25,45,65,80].map(function(v,i){return el("u",{className:n.signal>=v||i==0?"f":"",style:"height:"+(6+i*4)+"px"})}));
+    return el("li",{},el("button",{disabled:n.security=="unsupported",on:function(){pick={ssid:n.ssid,security:n.security,hidden:false};key="";draw()}},
+      [el("span",{className:"t"},[el("b",{},n.ssid),el("small",{},{open:"No password",unsupported:"Work or school sign-in, not supported"}[n.security]||"Password needed")]),bars]))});
+  show(warnings().concat([
+    el("h1",{},"Which network should Home Assistant use?"),
+    S.test&&note(S.test.message,!S.test.ok),
+    S.wifiCard&&!S.wifiInHAOS&&note("This PC's Wi-Fi card works for setup, but Home Assistant OS has no driver for it. Use a network cable, or Home Assistant won't be reachable.",true),
+    S.wifiCard?el("p",{className:"soft"},"The PC will join this Wi-Fi network after the install."):el("p",{className:"soft"},"This PC has no Wi-Fi card that we can use, so Home Assistant will need a network cable."),
+    S.wifiCard&&el("ul",{},items),
+    S.wifiCard&&!items.length&&el("p",{},"No networks found yet. Search again, or type the name yourself."),
+    e,
+    S.wifiCard&&el("button",{className:"txt",on:function(){pick={ssid:"",security:"psk",hidden:true};key="";draw()}},"Type a network name"),
+    S.wifiCard&&el("br"),
+    S.wifiCard&&el("button",{className:"txt",on:async function(){if(await send("rescan",{},e))tick()}},"Search again (the hotspot drops for a few seconds)"),
+    el("h2",{},"Or use a network cable"),
+    el("p",{className:"soft"},S.cable?"A cable is plugged in.":"No cable is plugged in now. You can plug it in before the PC restarts."),
+    el("button",{className:"txt",on:function(){cable=true;view="drive";key="";draw()}},"Use a network cable")
+  ]));
+}
+function netForm(e){
+  var n=el("input",{type:"text",id:"nn",value:pick.ssid,autocapitalize:"none",autocomplete:"off",spellcheck:false}),
+      p=el("input",{type:"password",id:"np",autocomplete:"off",autocapitalize:"none",spellcheck:false}),
+      s=el("input",{type:"checkbox"});
+  s.onchange=function(){p.type=s.checked?"text":"password"};
+  var f=el("form",{},[
+    el("h1",{},pick.hidden?"Type your Wi-Fi details":"Join “"+pick.ssid+"”"),
+    pick.hidden&&el("label",{className:"f",htmlFor:"nn"},"Network name"),pick.hidden&&n,
+    pick.security!="open"&&el("label",{className:"f",htmlFor:"np"},"Wi-Fi password"),pick.security!="open"&&p,
+    pick.security!="open"&&el("label",{className:"c"},[s,"Show password"]),
+    note("The PC now tries this network. Its hotspot disappears for about a minute, then comes back. If your phone doesn't rejoin “"+S.hotspot+"” by itself, join it again."),
+    e,el("button",{className:"go"},"Check this network"),
+    el("button",{type:"button",className:"txt",on:function(){pick=null;key="";draw()}},"Pick another network")]);
+  f.onsubmit=async function(ev){ev.preventDefault();
+    var w={ssid:pick.hidden?n.value:pick.ssid,password:p.value,security:pick.hidden&&!p.value?"open":pick.security,hidden:pick.hidden};
+    if(await send("wifi",w,e)){pick=null;cable=false;tick()}};
+  show([f]);
+}
+
+function drives(){
+  var ok=S.drives.filter(function(d){return !d.problem});
+  if(drive&&!ok.some(function(d){return d.id==drive}))drive=null;
+  if(!drive&&ok.length==1)drive=ok[0].id;
+  show(warnings().concat([
+    !cable&&S.test&&(S.test.ok&&S.test.internet?good("“"+S.chosen+"” works. The PC connected and reached the internet."):note(S.test.message)),
+    el("h1",{},"Which drive should be erased?"),
+    el("p",{className:"soft"},"Home Assistant OS takes over the whole drive. USB sticks and memory cards aren't listed."),
+    S.drives.length?el("ul",{role:"radiogroup"},S.drives.map(function(d){return el("li",{},el("button",{role:"radio","aria-checked":String(d.id==drive),disabled:!!d.problem,on:function(){drive=d.id;key="";draw()}},
+      [el("span",{className:"dot"}),el("span",{className:"t"},[el("b",{},d.model),el("small",{},gb(d.bytes)+" "+d.kind+" ("+d.name+")"),el("small",{},d.problem||"Now has "+d.content)])]))})):note("No drive found in this PC. Check that one is fitted. If the BIOS uses RAID or Intel RST mode, switch it to AHCI.",true),
+    el("button",{className:"go",disabled:!drive,on:function(){view="sure";key="";draw()}},"Continue"),
+    el("button",{className:"txt",on:function(){view="net";cable=false;key="";draw()}},"Change the network")
+  ]));
+}
+function sure(){
+  var d=S.drives.filter(function(d){return d.id==drive})[0];if(!d){view="drive";return drives()}
+  var e=errbox(),b=el("button",{className:"go danger",disabled:true},"Erase and install"),c=el("input",{type:"checkbox"});
+  c.onchange=function(){b.disabled=!c.checked};
+  b.onclick=async function(){b.disabled=true;if(await send("install",{drive:d.id,wifi:!cable,erase:true},e))tick();else b.disabled=false};
+  show(warnings().concat([
+    el("h1",{},"Erase this drive and install?"),
+    el("dl",{},[["Drive",d.model+", "+gb(d.bytes)],["On it now",d.content],["Network",cable?"Network cable":S.chosen],["Installs","Home Assistant OS "+S.version]].map(function(x){return el("div",{},[el("dt",{},x[0]),el("dd",{},x[1])])})),
+    el("label",{className:"c"},[c,el("span",{},"Erase everything on this drive. It can't be undone.")]),
+    e,b,el("button",{className:"txt",on:function(){view="drive";key="";draw()}},"Go back")
+  ]));
+}
+function testing(){
+  var scan=S.step=="scan";
+  show([el("h1",{},scan?"Searching for networks":"Trying “"+S.chosen+"”"),
+    el("p",{},scan?"This takes about 15 seconds.":"This takes about a minute."),
+    el("p",{},"The hotspot is off while the PC does this. Your phone may switch to another network. If this page doesn't continue, join “"+S.hotspot+"” again and open http://10.42.0.1")]);
+}
+function installing(){
+  if(!$("pg"))show([el("h1",{},"Installing Home Assistant OS"),el("progress",{id:"pg",max:1}),el("p",{id:"pt"}),el("p",{className:"soft"},"Keep the PC on and leave the USB stick in. You can lock your phone and come back.")]);
+  $("pg").value=S.progress;$("pt").textContent=S.step+", "+Math.floor(S.progress*100)+"%";
+}
+function done(){
+  var e=errbox(),home=S.chosen?"“"+S.chosen+"”":"your home network";
+  show(warnings().concat([el("h1",{},restarted?"The PC is restarting":"Installed. Unplug the USB stick."),
+    !restarted&&el("p",{},"The PC restarts by itself once the stick is out."),
+    el("ol",{},[S.chosen?null:el("li",{},"Make sure the network cable is plugged into the PC."),
+      el("li",{},"Put your phone back on "+home+"."),el("li",{},"Wait for the first start. It downloads Home Assistant, which can take 20 minutes or more."),
+      el("li",{},["Open ",el("b",{},"http://homeassistant.local:8123"),". If that doesn't load, look up the PC's address in your router and add :8123."])].filter(Boolean)),
+    note("Take a screenshot. This page goes away when the PC restarts."),e,
+    !restarted&&el("button",{className:"txt",on:async function(){if(await send("restart",{},e)){restarted=true;key="";draw()}}},"Can't unplug it? Restart the PC now")]));
+}
+function failed(){show([el("h1",{},"The install didn't finish"),note(S.error,true),S.version&&el("button",{className:"go",on:async function(){await api("retry",{});view="drive";tick()}},"Try again")])}
+
+function draw(){
+  path();$("ver").textContent=S&&S.version?" "+S.version:"";
+  if(!S)return;
+  // Redraw only when something visible changed, so typing isn't interrupted.
+  var k=JSON.stringify([S.phase,view,pick,drive,cable,S.test,S.cable,S.wifiCard,S.wifiInHAOS,S.networks,(S.drives||[]).map(function(d){return d.id+d.content}),S.error,S.warnings,S.step=="scan",restarted]);
+  if(S.phase=="installing")return installing();
+  if(k==key)return;
+  if((pick||view=="sure")&&S.phase=="setup"&&key&&V.querySelector("form,.danger"))return;
+  key=k;
+  ({testing:testing,done:done,failed:failed}[S.phase]||{net:net,drive:drives,sure:sure}[view])();
+}
+var timer,was="";
+async function tick(){
+  clearTimeout(timer);
+  try{
+    var r=await api("state");
+    if(r._code==401){S=null;if(key!="login"){key="login";login()}}
+    else{
+      if(r.phase!=was){key="";window.scrollTo(0,0);
+        if(r.phase=="setup"&&(was=="testing"||!was))view=r.test&&r.test.ok?"drive":"net"}
+      was=r.phase;S=r;
+    }
+    lost=0;$("offline").hidden=true;
+  }catch(e){
+    lost++;
+    if(lost>1&&S&&!restarted){
+      if(S.phase=="done"){restarted=true;key=""}
+      else{$("offline").hidden=false;$("offline").textContent=S.phase=="testing"?"The hotspot is off while the PC checks. Waiting for it to come back.":"This phone lost the PC. Join the Wi-Fi network “"+S.hotspot+"” again."}
+    }
+  }
+  draw();timer=setTimeout(tick,1500);
+}
+show([el("h1",{},"Connecting to the PC")]);tick();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Settings for the setup hotspot. Edit before you start the PC.
+# Leave a line empty to use the default.
+
+# Name of the hotspot. Default: HomeAssistant-Setup- plus 4 characters
+hotspot_name=
+
+# Hotspot password, 8 to 63 characters. Default: homeassistant
+# Change it if other people are in range of your Wi-Fi.
+hotspot_password=
+
+# Two-letter country code for Wi-Fi rules, such as US or DE. Optional.
+country=

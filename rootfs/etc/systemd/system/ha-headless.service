@@ -1,0 +1,16 @@
+[Unit]
+Description=Home Assistant headless setup
+After=NetworkManager.service dbus.service
+Wants=NetworkManager.service
+
+[Service]
+# New files on the live system are kept in memory, so this copy keeps running
+# after the USB stick is unplugged. (/run doesn't allow programs.)
+ExecStartPre=/bin/cp -f /usr/local/bin/ha-headless /opt/ha-headless
+ExecStartPre=-/usr/sbin/rfkill unblock all
+ExecStart=/opt/ha-headless
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
