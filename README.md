@@ -10,7 +10,7 @@ Start the PC from a USB stick, join the Wi-Fi hotspot it opens, and do the rest 
 > The install erases the whole drive you pick. Copy off anything you want to keep first.
 
 > [!NOTE]
-> **Early version.** The full install has been tested in a virtual PC with simulated Wi-Fi, but not yet on a range of real PCs and Wi-Fi cards. Reports are welcome in Issues.
+> **Early version.** The full install has only been tested on a single mini-pc, but not yet on a range of real PCs and Wi-Fi cards. Reports are welcome in Issues.
 
 This is an unofficial project. It isn't made or endorsed by Home Assistant or the Open Home Foundation. It installs their official Home Assistant OS image.
 
